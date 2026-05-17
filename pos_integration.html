@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Integration</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2e7d32;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #388e3c;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #4caf50;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #43a047;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #2e7d32;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #4caf50;
+            color: white;
+        }
+
+        .summary {
+            margin-top: 20px;
+            background: #f1fff1;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .summary p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .checkout-btn {
+            background: #1976d2;
+        }
+
+        .checkout-btn:hover {
+            background: #0d47a1;
+        }
+
+        .delete-btn {
+            background: #e53935;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        .delete-btn:hover {
+            background: #b71c1c;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🛒 Modul POS Integration</h1>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Tambah Produk</h2>
+
+            <div class="input-group">
+                <label>Nama Produk</label>
+                <input type="text" id="productName" placeholder="Contoh: Botol Daur Ulang">
+            </div>
+
+            <div class="input-group">
+                <label>Harga</label>
+                <input type="number" id="productPrice" placeholder="Masukkan harga">
+            </div>
+
+            <div class="input-group">
+                <label>Qty</label>
+                <input type="number" id="productQty" placeholder="Jumlah">
+            </div>
+
+            <button onclick="addProduct()">+ Tambah ke Keranjang</button>
+        </div>
+
+        <div class="card">
+            <h2>Keranjang POS</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="cartTable">
+                </tbody>
+            </table>
+
+            <div class="summary">
+                <p>Subtotal: <span id="subtotal">Rp 0</span></p>
+                <p>Pajak (10%): <span id="tax">Rp 0</span></p>
+                <p><strong>Total Bayar: <span id="total">Rp 0</span></strong></p>
+            </div>
+
+            <button class="checkout-btn" onclick="checkout()">Checkout</button>
+        </div>
+
+    </div>
+
+    <script>
+        let cart = [];
+
+        function addProduct() {
+            const name = document.getElementById("productName").value;
+            const price = parseInt(document.getElementById("productPrice").value);
+            const qty = parseInt(document.getElementById("productQty").value);
+
+            if (!name || !price || !qty) {
+                alert("Isi semua data produk!");
+                return;
+            }
+
+            cart.push({
+                name,
+                price,
+                qty
+            });
+
+            updateCart();
+
+            document.getElementById("productName").value = "";
+            document.getElementById("productPrice").value = "";
+            document.getElementById("productQty").value = "";
+        }
+
+        function updateCart() {
+            const cartTable = document.getElementById("cartTable");
+            cartTable.innerHTML = "";
+
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                const total = item.price * item.qty;
+                subtotal += total;
+
+                cartTable.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>Rp ${item.price.toLocaleString('id-ID')}</td>
+                        <td>${item.qty}</td>
+                        <td>Rp ${total.toLocaleString('id-ID')}</td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteItem(${index})">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const tax = subtotal * 0.10;
+            const grandTotal = subtotal + tax;
+
+            document.getElementById("subtotal").textContent =
+                "Rp " + subtotal.toLocaleString('id-ID');
+
+            document.getElementById("tax").textContent =
+                "Rp " + tax.toLocaleString('id-ID');
+
+            document.getElementById("total").textContent =
+                "Rp " + grandTotal.toLocaleString('id-ID');
+        }
+
+        function deleteItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert("Keranjang masih kosong!");
+                return;
+            }
+
+            alert("Checkout berhasil!");
+            cart = [];
+            updateCart();
+        }
+    </script>
+
+</body>
+</html>

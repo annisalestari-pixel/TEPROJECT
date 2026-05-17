@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Kontrak</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #388e3c;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #4caf50;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #43a047;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #2e7d32;
+        }
+
+        .print-btn {
+            background: #1976d2;
+        }
+
+        .print-btn:hover {
+            background: #0d47a1;
+        }
+
+        .contract-preview {
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .contract-box {
+            border: 2px dashed #4caf50;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f9fff9;
+            min-height: 500px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📄 Modul Generate Kontrak</h1>
+
+    <div class="container">
+        <div class="card">
+            <h2>Form Data Kontrak</h2>
+
+            <div class="input-group">
+                <label>Nama Klien</label>
+                <input type="text" id="clientName" placeholder="Masukkan nama klien">
+            </div>
+
+            <div class="input-group">
+                <label>Nama Perusahaan</label>
+                <input type="text" id="companyName" placeholder="Masukkan nama perusahaan">
+            </div>
+
+            <div class="input-group">
+                <label>Alamat</label>
+                <textarea id="address" rows="3" placeholder="Masukkan alamat"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>Jenis Layanan</label>
+                <select id="serviceType">
+                    <option>Pengelolaan Sampah</option>
+                    <option>Daur Ulang</option>
+                    <option>Konsultasi Lingkungan</option>
+                    <option>Pengangkutan Limbah</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Durasi Kontrak</label>
+                <input type="text" id="duration" placeholder="Contoh: 12 Bulan">
+            </div>
+
+            <div class="input-group">
+                <label>Biaya Kontrak</label>
+                <input type="number" id="price" placeholder="Masukkan nominal">
+            </div>
+
+            <button onclick="generateContract()">Generate Kontrak</button>
+        </div>
+
+        <div class="card" id="printArea">
+            <h2>Preview Kontrak</h2>
+
+            <div class="contract-box">
+                <div class="contract-preview" id="contractPreview">
+Silakan isi form lalu klik tombol Generate Kontrak.
+                </div>
+            </div>
+
+            <button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button>
+        </div>
+    </div>
+
+    <script>
+        function generateContract() {
+            const clientName = document.getElementById("clientName").value;
+            const companyName = document.getElementById("companyName").value;
+            const address = document.getElementById("address").value;
+            const serviceType = document.getElementById("serviceType").value;
+            const duration = document.getElementById("duration").value;
+            const price = document.getElementById("price").value;
+
+            const contractText = `
+SURAT PERJANJIAN KERJA SAMA
+
+Pada hari ini telah dibuat perjanjian kerja sama antara:
+
+PIHAK PERTAMA:
+${companyName}
+
+Alamat:
+${address}
+
+dan
+
+PIHAK KEDUA:
+${clientName}
+
+Dengan ini kedua belah pihak sepakat untuk melakukan kerja sama dalam layanan:
+
+${serviceType}
+
+Dengan ketentuan:
+1. Durasi kontrak berlaku selama ${duration}
+2. Total biaya layanan sebesar Rp ${Number(price).toLocaleString('id-ID')}
+3. Kedua pihak wajib memenuhi hak dan kewajiban sesuai kesepakatan.
+4. Kontrak ini berlaku sejak tanggal ditandatangani.
+
+Demikian surat perjanjian ini dibuat dengan sebenar-benarnya.
+
+Hormat kami,
+
+${companyName}                ${clientName}
+            `;
+
+            document.getElementById("contractPreview").textContent = contractText;
+        }
+    </script>
+
+</body>
+</html>
